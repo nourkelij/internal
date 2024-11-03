@@ -1,3 +1,46 @@
+hey.internal.namaaconsult.com {
+    # Reverse proxy to backend service
+    reverse_proxy mattermost:8065
+
+    # Logging
+    log {
+        output stdout
+        format json
+        level INFO
+    }
+
+    log {
+        output stderr
+        format json
+        level ERROR
+    }
+
+    # Request body size limit
+    request_body {
+        max_size 20MB
+    }
+
+    # Security headers
+    header {
+        # Remove Server header
+        -Server
+        # Prevent MIME type sniffing
+        X-Content-Type-Options "nosniff"
+        # Prevent framing
+        X-Frame-Options SAMEORIGIN
+        # HSTS configuration
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    }
+
+    # TLS configuration
+    tls {
+        protocols tls1.3
+        curves x25519
+        alpn h2 http/1.1
+        key_type p256
+    }
+}
+
 pysrv.internal.namaaconsult.com {
     # Reverse proxy to backend service
     reverse_proxy pysrv:80 {
