@@ -45,25 +45,20 @@ services:
         window: 120s
 
   postgres:
-    image: postgres:13-alpine
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 100
-    read_only: true
+    image: postgres:13
     tmpfs:
       - /tmp
       - /var/run/postgresql
     volumes:
-      - ./pgdata:/var/lib/postgresql/data
+      - ./pgdata:/var/lib/postgresql/data:rw
+      - ./init-mattermost-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh
     environment:
       # timezone inside container
       - TZ=Africe/Egypt
-
-      # necessary Postgres options/variables
-      - POSTGRES_USER
-      - POSTGRES_PASSWORD
-      - POSTGRES_DB
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - MM_DB_NAME=${MM_DB_NAME}
+      - MM_DB_USER=${MM_DB_USER}
+      - MM_DB_USER_PASS=${MM_DB_USER_PASS}
     deploy:
       placement:
         constraints:
@@ -85,10 +80,6 @@ services:
     depends_on:
       - postgres
     image: mattermost/mattermost-enterprise-edition:9.11
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    pids_limit: 200
     read_only: false
     tmpfs:
       - /tmp
@@ -105,7 +96,7 @@ services:
 
       # necessary Mattermost options/variables (see env.example)
       - MM_SQLSETTINGS_DRIVERNAME=postgres
-      - MM_SQLSETTINGS_DATASOURCE
+      - MM_SQLSETTINGS_DATASOURCE=${MM_SQLSETTINGS_DATASOURCE}
 
       # necessary for bleve
       - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
@@ -125,4 +116,3 @@ services:
         delay: 20s
         max_attempts: 10
         window: 120s
-
