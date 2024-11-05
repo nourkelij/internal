@@ -37,7 +37,7 @@ jobs:
 
       - name: Deploy stack
         run: |
-          ssh -T ${{ secrets.SSH_USER }}@${{ vars.IP_ADDR }} <<EOF
+          ssh -T ${{ secrets.SSH_USER }}@${{ secrets.IP_ADDR }} <<EOF
             cd ${{ secrets.ROOT_DIR }}
 
             export POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
