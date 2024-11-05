@@ -31,6 +31,9 @@ jobs:
           ssh -T ${{ secrets.SSH_USER }}@${{ secrets.IP_ADDR }} <<EOF
             mkdir -p ${{ secrets.ROOT_DIR }}/pgdata
             mkdir -p ${{ secrets.ROOT_DIR }}/mattermost/{config,data,logs,plugins,client/plugins,bleve-indexes}
+            mkdir -p ${{ secrets.ROOT_DIR }}/caddy/{config,data}
+
+            chown -R 2000:2000 ${{ secrets.ROOT_DIR }}/mattermost
           EOF
 
           rsync -avz -e ssh ./nimbus/* ${{ secrets.SSH_USER }}@${{ secrets.IP_ADDR }}:${{ secrets.ROOT_DIR }}/
@@ -44,7 +47,9 @@ jobs:
             export MM_DB_USER=${{ secrets.MM_DB_USER }}
             export MM_DB_NAME=${{ secrets.MM_DB_NAME }}
             export MM_DB_USER_PASS=${{ secrets.MM_DB_USER_PASS }}
-            export MM_SQLSETTINGS_DATASOURCE=postgres://${MM_DB_USER}:${MM_DB_USER_PASS}@postgres:5432/${MM_DB_NAME}?sslmode=disable&connect_timeout=10
+            export MM_SQLSETTINGS_DATASOURCE="postgres://\$MM_DB_USER:\$MM_DB_USER_PASS@postgres:5432/\$MM_DB_NAME?sslmode=disable&connect_timeout=10"
+
+            echo "\$MM_SQLSETTINGS_DATASOURCE" > /root/datasource.txt
 
             docker stack deploy -c deploy.yml -d internal --with-registry-auth
           EOF
