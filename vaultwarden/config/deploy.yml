@@ -1,0 +1,88 @@
+# Name of your application. Used to uniquely configure containers.
+service: vaultwarden
+
+# Name of the container image.
+image: vaultwarden
+
+# Deploy to these servers.
+servers:
+  web:
+    - 188.245.122.110
+
+# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
+# Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
+#
+# Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
+proxy:
+  ssl: true
+  host: pw.internal.namaaconsult.com
+  app_port: 80
+  healthcheck:
+    path: /alive
+
+builder:
+  arch: amd64
+
+env:
+  clear:
+    ADMIN_TOKEN: "$argon2id$v=19$m=65540,t=3,p=4$LXi9KnkBQRIaLNjfXAEM6ro6ngkc4/QcopsQ80VUR5k$E3yv5ddL5OZaDkUMIbAW3DUi87HdeE8D3qCyJXfIZpo"
+    DOMAIN: https://pw.internal.namaaconsult.com
+    IP_HEADER: X-Forwarded-For
+  
+registry:
+  server: cr.internal.namaaconsult.com
+  username: "dev@namaaconsult.com"
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal app logs -r job" will tail logs from the first server in the job section.
+#
+# aliases:
+#   shell: app exec --interactive --reuse "bash"
+
+# Use a different ssh user than root
+#
+# ssh:
+#   user: app
+
+# Use a persistent storage volume.
+#
+volumes:
+  - "/vw-data:/data/"
+
+# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
+# hitting 404 on in-flight requests. Combines all files from new and old
+# version inside the asset_path.
+#
+# asset_path: /app/public/assets
+
+# Configure rolling deploys by setting a wait time between batches of restarts.
+#
+# boot:
+#   limit: 10 # Can also specify as a percentage of total hosts, such as "25%"
+#   wait: 2
+
+# Use accessory services (secrets come from .kamal/secrets).
+#
+# accessories:
+#   db:
+#     image: mysql:8.0
+#     host: 192.168.0.2
+#     port: 3306
+#     env:
+#       clear:
+#         MYSQL_ROOT_HOST: '%'
+#       secret:
+#         - MYSQL_ROOT_PASSWORD
+#     files:
+#       - config/mysql/production.cnf:/etc/mysql/my.cnf
+#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
+#     directories:
+#       - data:/var/lib/mysql
+#   redis:
+#     image: valkey/valkey:8
+#     host: 192.168.0.2
+#     port: 6379
+#     directories:
+#       - data:/data
